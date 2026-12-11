@@ -6,10 +6,15 @@ AC_INIT([PeTar], [1.0], [longwang.astro@live.com])
 m4_include([autoconf_m4/ax_check_compile_flag.m4])
 m4_include([autoconf_m4/ax_prog_cxx_mpi.m4])
 m4_include([autoconf_m4/ax_openmp.m4])
+m4_include([autoconf_m4/pkg.m4])
 #AC_CONFIG_SRCDIR([src/main.cc])
 #AC_CONFIG_HEADERS([config.h])
 
 PROG_NAME="petar"
+
+# pkg-config is used to find SEVN, if SEVN installed a pkg-config file (sevn.pc).
+# Called here unconditionally: inside a conditional, its checks would be skipped on other paths.
+PKG_PROG_PKG_CONFIG
 
 build_linux=no 
 build_windows=no
@@ -477,22 +482,45 @@ AC_ARG_WITH([interrupt],
                     AX_CHECK_COMPILE_FLAG([-Wall],
                                           [FCFLAGS=$FCFLAGS" -Wall"])])
              AS_IF([test x"$with_interrupt" == xsevn],
-                   [# PeTar only needs the installed SEVN files (headers + static archive), never the SEVN source tree
+                   [# PeTar only needs the installed SEVN files (headers + library), never the SEVN source tree
                     AS_CASE([$sevn_prefix],[/*],[sevn_dir=$sevn_prefix],[sevn_dir=$srcdir/$sevn_prefix])
                     petar_src_dir=`cd $srcdir && pwd`
-                    AC_CHECK_FILE([$sevn_dir/include/sevn/sevn.h],
-                                  [],
-                                  [AC_MSG_FAILURE([SEVN headers not found at $sevn_prefix/include/sevn (expected sevn.h). Install SEVN first: in the SEVN source directory run cmake . -DCMAKE_INSTALL_PREFIX=$petar_src_dir/bse-interface/sevn -Dstaticlib=ON -Dlinklib=static and make install. For an installation elsewhere use --with-sevn-prefix=PREFIX (see README SEVN section).])])
-                    AC_MSG_CHECKING([for SEVN static library libsevn_lib_static.a])
-                    sevn_lib=notfound
-                    AS_IF([test -f "$sevn_dir/lib64/sevn/libsevn_lib_static.a"],
-                          [sevn_lib=$sevn_prefix/lib64/sevn/libsevn_lib_static.a])
-                    AS_IF([test x"$sevn_lib" == xnotfound && test -f "$sevn_dir/lib/sevn/libsevn_lib_static.a"],
-                          [sevn_lib=$sevn_prefix/lib/sevn/libsevn_lib_static.a])
-                    AS_IF([test x"$sevn_lib" != xnotfound],
-                          [AC_MSG_RESULT([yes ($sevn_lib)])],
-                          [AC_MSG_RESULT([no])
-                           AC_MSG_FAILURE([SEVN static library not found under $sevn_prefix/lib/sevn or lib64/sevn. Install SEVN with -Dstaticlib=ON -Dlinklib=static (see README SEVN section).])])],[])],
+                    sevn_install_help="Install SEVN first: in the SEVN source directory run cmake . -DCMAKE_INSTALL_PREFIX=$petar_src_dir/bse-interface/sevn -Dstaticlib=ON -Dlinklib=static and make install. For an installation elsewhere use --with-sevn-prefix=PREFIX (see README SEVN section)."
+                    AS_IF([test -n "$SEVN_CFLAGS" && test -n "$SEVN_LIBS"],
+                          [AC_MSG_NOTICE([using the SEVN flags given by SEVN_CFLAGS and SEVN_LIBS])],
+                          [AS_IF([test -d "$sevn_dir"],
+                                 [sevn_dir=`cd "$sevn_dir" && pwd`],
+                                 [AC_MSG_FAILURE([SEVN installation not found at $sevn_prefix. $sevn_install_help])])
+                           AS_IF([test -f "$sevn_dir/lib/pkgconfig/sevn.pc" || test -f "$sevn_dir/lib64/pkgconfig/sevn.pc"],
+                                 [# SEVN with a pkg-config file: it gives the flags needed to compile and link
+                                  # with SEVN, including those of the libraries SEVN depends on
+                                  sevn_pkg_config_path_bk=$PKG_CONFIG_PATH
+                                  PKG_CONFIG_PATH="$sevn_dir/lib/pkgconfig:$sevn_dir/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+                                  export PKG_CONFIG_PATH
+                                  # --static: SEVN is linked statically, so the private libraries of its
+                                  # dependencies (e.g. of a static Arrow) are needed too
+                                  PKG_CHECK_MODULES_STATIC([SEVN], [sevn])
+                                  # the SEVN static library, if used, so that PeTar is linked again when SEVN is reinstalled
+                                  sevn_libdir=`$PKG_CONFIG --variable=libdir sevn`
+                                  AS_IF([test -f "$sevn_libdir/libsevn_lib_static.a"],
+                                        [sevn_lib=$sevn_libdir/libsevn_lib_static.a])
+                                  PKG_CONFIG_PATH=$sevn_pkg_config_path_bk],
+                                 [# older SEVN without a pkg-config file (and without dependencies): headers + static archive
+                                  AC_CHECK_FILE([$sevn_dir/include/sevn/sevn.h],
+                                                [],
+                                                [AC_MSG_FAILURE([SEVN headers not found at $sevn_prefix/include/sevn (expected sevn.h). $sevn_install_help])])
+                                  AC_MSG_CHECKING([for SEVN static library libsevn_lib_static.a])
+                                  sevn_lib=notfound
+                                  AS_IF([test -f "$sevn_dir/lib64/sevn/libsevn_lib_static.a"],
+                                        [sevn_lib=$sevn_dir/lib64/sevn/libsevn_lib_static.a])
+                                  AS_IF([test x"$sevn_lib" == xnotfound && test -f "$sevn_dir/lib/sevn/libsevn_lib_static.a"],
+                                        [sevn_lib=$sevn_dir/lib/sevn/libsevn_lib_static.a])
+                                  AS_IF([test x"$sevn_lib" != xnotfound],
+                                        [AC_MSG_RESULT([yes ($sevn_lib)])],
+                                        [AC_MSG_RESULT([no])
+                                         AC_MSG_FAILURE([SEVN static library not found under $sevn_prefix/lib/sevn or lib64/sevn. Install SEVN with -Dstaticlib=ON -Dlinklib=static (see README SEVN section).])])
+                                  SEVN_CFLAGS="-I$sevn_dir/include/sevn"
+                                  SEVN_LIBS=$sevn_lib])])],[])],
             [with_interrupt=off])
 AC_ARG_WITH([external],
             [AS_HELP_STRING([--with-external],
@@ -692,8 +720,9 @@ AC_SUBST([with_debug])
 AC_SUBST([with_step_mode])
 AC_SUBST([with_interrupt])
 AS_IF([test x"$sevn_lib" == x || test x"$sevn_lib" == xnotfound],[sevn_lib=''])
-AC_SUBST([sevn_prefix])
 AC_SUBST([sevn_lib])
+AC_SUBST([SEVN_CFLAGS])
+AC_SUBST([SEVN_LIBS])
 AC_SUBST([with_external])
 AC_SUBST([with_external_hard])
 AC_SUBST([with_pn])

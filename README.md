@@ -167,7 +167,9 @@ make install
 
 (`-DCMAKE_INSTALL_PREFIX` is required: CMake defaults to `/usr/local`. Replace `/path/to/PeTar` with the absolute path of your PeTar source directory — the SEVN files are then installed into PeTar's `bse-interface/sevn/`, where they are detected automatically.)
 
-Then configure PeTar with `--with-interrupt=sevn`; the SEVN installation at `bse-interface/sevn/` is detected automatically. PeTar links the SEVN static archive (`libsevn_lib_static.a`) by its explicit path, so no runtime library path setup is needed. For a SEVN installation at any other location, pass `--with-sevn-prefix=PREFIX` to `./configure`.
+Then configure PeTar with `--with-interrupt=sevn`; the SEVN installation at `bse-interface/sevn/` is detected automatically. PeTar links the SEVN static archive (`libsevn_lib_static.a`), so no runtime library path setup is needed. For a SEVN installation at any other location, pass `--with-sevn-prefix=PREFIX` to `./configure`.
+
+Newer SEVN versions depend on other libraries (e.g. spdlog and fmt), which SEVN downloads and installs together with itself if they are not found, and install a pkg-config file (`PREFIX/lib/pkgconfig/sevn.pc`) listing the flags needed to compile and link with SEVN and these libraries. If this file is present, `configure` uses it, which requires `pkg-config` (or `pkgconf`) to be installed; otherwise it uses the SEVN headers and static archive directly, as needed by older SEVN versions. To set the flags by hand instead, pass `SEVN_CFLAGS=...` and `SEVN_LIBS=...` to `./configure`.
 
 #### Galpy
 

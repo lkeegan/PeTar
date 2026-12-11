@@ -14,17 +14,15 @@ SE_PATH=bseEmp
 CXXFLAGS = -D BSEEMP -D BSE_BASE
 else ifeq ($(se_mode),sevn)
 SE_TEST=petar.sevn
-SE_PATH=$(SEVN_PREFIX)/include/sevn
 CXXFLAGS = -D SEVN -D BSE_BASE
 endif
 
 ifeq ($(se_mode),sevn)
 SE_LIB=
-# @sevn_prefix@/@sevn_lib@ are relative to the PeTar top directory; strip the
-# leading ./bse-interface/ so the paths resolve from this subdirectory too
-SEVN_PREFIX := $(patsubst ./bse-interface/%,./%,@sevn_prefix@)
-SEVN_LIB := $(patsubst ./bse-interface/%,./%,@sevn_lib@)
-SELIBS = -I$(SEVN_PREFIX)/include/sevn
+# from configure: the SEVN compile flags, and link flags (including SEVN's dependencies)
+SEVN_CFLAGS = @SEVN_CFLAGS@
+SEVN_LIBS = @SEVN_LIBS@
+SELIBS = $(SEVN_CFLAGS)
 else
 SE_LIB=libbse.a
 SELIBS = -lbse
@@ -84,7 +82,7 @@ endif
 
 ifeq ($(se_mode),sevn)
 $(SE_TEST): bse_test.cxx $(SE_LIB) evolvebco_sevn.h bse_interface.h $(RAND_INCLUDE) $(RAND_LIB) |../build/evolve_sevn.o
-	$(CXX) $(CXXFLAGS) $< -o $@ ../build/evolve_sevn.o -L../parallel-random $(SELIBS) $(SEVN_LIB) -lrand $(FCLIBS)
+	$(CXX) $(CXXFLAGS) $< -o $@ ../build/evolve_sevn.o -L../parallel-random $(SELIBS) -lrand $(SEVN_LIBS) $(FCLIBS)
 else
 $(SE_TEST): bse_test.cxx $(SE_LIB) bse_interface.h $(RAND_INCLUDE)
 	$(CXX) $(CXXFLAGS) $< -o $@ -L./ -L../parallel-random $(SELIBS) -lrand $(FCLIBS)

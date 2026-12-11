@@ -133,15 +133,16 @@ endif
 ifeq ($(BSE_FLAG),on)
 FCLIBS = @FCLIBS@
 ifeq ($(se_mode),sevn)
-SEVN_PREFIX = @sevn_prefix@
+# SEVN compile flags, and link flags (including SEVN's dependencies), from configure
+SEVNLIBS = @SEVN_CFLAGS@ @SEVN_LIBS@
+# SEVN static library (if used): only a prerequisite, so that PeTar is linked again when SEVN is reinstalled
 SEVN_LIB = @sevn_lib@
-SEVNLIBS = -I$(SEVN_PREFIX)/include/sevn
 SE_OBJS = build/evolve_sevn.o
 else
 BSELIBFILES= bse-interface/libbse.a bse-interface/bse_interface.h
 BSELIBS = -L ./bse-interface -lbse $(FCLIBS)
 endif
-SELIBS = $(BSELIBS) $(SEVNLIBS) $(SEVN_LIB)
+SELIBS = $(BSELIBS) $(SEVNLIBS)
 
 CXXLIBS += $(SELIBS)
 LIBFILES+= $(BSELIBFILES) $(SEVN_LIB)

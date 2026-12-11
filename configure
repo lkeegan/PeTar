@@ -685,7 +685,6 @@ with_pn
 with_external_hard
 with_external
 sevn_lib
-sevn_prefix
 with_interrupt
 with_step_mode
 with_debug
@@ -707,6 +706,8 @@ FIND_CHECK
 ac_ct_CC
 CFLAGS
 CC
+SEVN_LIBS
+SEVN_CFLAGS
 ac_ct_FC
 FCFLAGS
 FC
@@ -722,6 +723,9 @@ CXX
 MPICXX
 GREP
 AWK
+PKG_CONFIG_LIBDIR
+PKG_CONFIG_PATH
+PKG_CONFIG
 target_alias
 host_alias
 build_alias
@@ -794,6 +798,9 @@ enable_mpfrc
       ac_precious_vars='build_alias
 host_alias
 target_alias
+PKG_CONFIG
+PKG_CONFIG_PATH
+PKG_CONFIG_LIBDIR
 MPICXX
 CXX
 CXXFLAGS
@@ -803,6 +810,8 @@ CPPFLAGS
 CCC
 FC
 FCFLAGS
+SEVN_CFLAGS
+SEVN_LIBS
 CC
 CFLAGS'
 
@@ -1481,6 +1490,11 @@ Optional Packages:
                           Default: pm
 
 Some influential environment variables:
+  PKG_CONFIG  path to pkg-config utility
+  PKG_CONFIG_PATH
+              directories to add to pkg-config's search path
+  PKG_CONFIG_LIBDIR
+              path overriding pkg-config's built-in search path
   MPICXX      MPI C++ compiler command
   CXX         C++ compiler command
   CXXFLAGS    C++ compiler flags
@@ -1491,6 +1505,8 @@ Some influential environment variables:
               you have headers in a nonstandard directory <include dir>
   FC          Fortran compiler command
   FCFLAGS     Fortran compiler flags
+  SEVN_CFLAGS C compiler flags for SEVN, overriding pkg-config
+  SEVN_LIBS   linker flags for SEVN, overriding pkg-config
   CC          C compiler command
   CFLAGS      C compiler flags
 
@@ -3044,10 +3060,169 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 #serial 13
 
 
+# pkg.m4 - Macros to locate and use pkg-config.   -*- Autoconf -*-
+# serial 13 (pkgconf)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #AC_CONFIG_SRCDIR([src/main.cc])
 #AC_CONFIG_HEADERS([config.h])
 
 PROG_NAME="petar"
+
+# pkg-config is used to find SEVN, if SEVN installed a pkg-config file (sevn.pc).
+# Called here unconditionally: inside a conditional, its checks would be skipped on other paths.
+
+
+
+
+
+
+
+if test "x$ac_cv_env_PKG_CONFIG_set" != "xset"; then
+	if test -n "$ac_tool_prefix"; then
+  # Extract the first word of "${ac_tool_prefix}pkg-config", so it can be a program name with args.
+set dummy ${ac_tool_prefix}pkg-config; ac_word=$2
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_PKG_CONFIG+y}
+then :
+  printf %s "(cached) " >&6
+else $as_nop
+  case $PKG_CONFIG in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_PKG_CONFIG="$PKG_CONFIG" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in $PATH
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_PKG_CONFIG="$as_dir$ac_word$ac_exec_ext"
+    printf "%s\n" "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac
+fi
+PKG_CONFIG=$ac_cv_path_PKG_CONFIG
+if test -n "$PKG_CONFIG"; then
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $PKG_CONFIG" >&5
+printf "%s\n" "$PKG_CONFIG" >&6; }
+else
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+fi
+
+
+fi
+if test -z "$ac_cv_path_PKG_CONFIG"; then
+  ac_pt_PKG_CONFIG=$PKG_CONFIG
+  # Extract the first word of "pkg-config", so it can be a program name with args.
+set dummy pkg-config; ac_word=$2
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_ac_pt_PKG_CONFIG+y}
+then :
+  printf %s "(cached) " >&6
+else $as_nop
+  case $ac_pt_PKG_CONFIG in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_ac_pt_PKG_CONFIG="$ac_pt_PKG_CONFIG" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in $PATH
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_ac_pt_PKG_CONFIG="$as_dir$ac_word$ac_exec_ext"
+    printf "%s\n" "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac
+fi
+ac_pt_PKG_CONFIG=$ac_cv_path_ac_pt_PKG_CONFIG
+if test -n "$ac_pt_PKG_CONFIG"; then
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_pt_PKG_CONFIG" >&5
+printf "%s\n" "$ac_pt_PKG_CONFIG" >&6; }
+else
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+fi
+
+  if test "x$ac_pt_PKG_CONFIG" = x; then
+    PKG_CONFIG=""
+  else
+    case $cross_compiling:$ac_tool_warned in
+yes:)
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
+printf "%s\n" "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
+ac_tool_warned=yes ;;
+esac
+    PKG_CONFIG=$ac_pt_PKG_CONFIG
+  fi
+else
+  PKG_CONFIG="$ac_cv_path_PKG_CONFIG"
+fi
+
+fi
+if test -n "$PKG_CONFIG"; then
+	_pkg_min_version=0.9.0
+	{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking pkg-config is at least version $_pkg_min_version" >&5
+printf %s "checking pkg-config is at least version $_pkg_min_version... " >&6; }
+	if $PKG_CONFIG --atleast-pkgconfig-version $_pkg_min_version; then
+		{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+	else
+		{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+		PKG_CONFIG=""
+	fi
+fi
+if test -z "$PKG_CONFIG"; then
+	as_fn_error $? "pkg-config not found" "$LINENO" 5
+fi
 
 build_linux=no
 build_windows=no
@@ -6199,7 +6374,7 @@ fi
 fi
              if test x"$with_interrupt" == xsevn
 then :
-  # PeTar only needs the installed SEVN files (headers + static archive), never the SEVN source tree
+  # PeTar only needs the installed SEVN files (headers + library), never the SEVN source tree
                     case $sevn_prefix in #(
   /*) :
     sevn_dir=$sevn_prefix ;; #(
@@ -6207,7 +6382,134 @@ then :
     sevn_dir=$srcdir/$sevn_prefix ;;
 esac
                     petar_src_dir=`cd $srcdir && pwd`
-                    as_ac_File=`printf "%s\n" "ac_cv_file_$sevn_dir/include/sevn/sevn.h" | $as_tr_sh`
+                    sevn_install_help="Install SEVN first: in the SEVN source directory run cmake . -DCMAKE_INSTALL_PREFIX=$petar_src_dir/bse-interface/sevn -Dstaticlib=ON -Dlinklib=static and make install. For an installation elsewhere use --with-sevn-prefix=PREFIX (see README SEVN section)."
+                    if test -n "$SEVN_CFLAGS" && test -n "$SEVN_LIBS"
+then :
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: using the SEVN flags given by SEVN_CFLAGS and SEVN_LIBS" >&5
+printf "%s\n" "$as_me: using the SEVN flags given by SEVN_CFLAGS and SEVN_LIBS" >&6;}
+else $as_nop
+  if test -d "$sevn_dir"
+then :
+  sevn_dir=`cd "$sevn_dir" && pwd`
+else $as_nop
+  { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+printf "%s\n" "$as_me: error: in \`$ac_pwd':" >&2;}
+as_fn_error $? "SEVN installation not found at $sevn_prefix. $sevn_install_help
+See \`config.log' for more details" "$LINENO" 5; }
+fi
+                           if test -f "$sevn_dir/lib/pkgconfig/sevn.pc" || test -f "$sevn_dir/lib64/pkgconfig/sevn.pc"
+then :
+  # SEVN with a pkg-config file: it gives the flags needed to compile and link
+                                  # with SEVN, including those of the libraries SEVN depends on
+                                  sevn_pkg_config_path_bk=$PKG_CONFIG_PATH
+                                  PKG_CONFIG_PATH="$sevn_dir/lib/pkgconfig:$sevn_dir/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+                                  export PKG_CONFIG_PATH
+                                  # --static: SEVN is linked statically, so the private libraries of its
+                                  # dependencies (e.g. of a static Arrow) are needed too
+                                  _save_PKG_CONFIG=$PKG_CONFIG
+PKG_CONFIG="$PKG_CONFIG --static"
+
+pkg_failed=no
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for sevn" >&5
+printf %s "checking for sevn... " >&6; }
+
+if test -n "$SEVN_CFLAGS"; then
+    pkg_cv_SEVN_CFLAGS="$SEVN_CFLAGS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"sevn\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "sevn") 2>&5
+  ac_status=$?
+  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_SEVN_CFLAGS=`$PKG_CONFIG --cflags "sevn" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+if test -n "$SEVN_LIBS"; then
+    pkg_cv_SEVN_LIBS="$SEVN_LIBS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"sevn\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "sevn") 2>&5
+  ac_status=$?
+  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_SEVN_LIBS=`$PKG_CONFIG --libs "sevn" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+
+
+
+if test $pkg_failed = yes; then
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+
+if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
+        _pkg_short_errors_supported=yes
+else
+        _pkg_short_errors_supported=no
+fi
+        if test $_pkg_short_errors_supported = yes; then
+                SEVN_PKG_ERRORS=`$PKG_CONFIG --short-errors --print-errors --cflags --libs "sevn" 2>&1`
+        else
+                SEVN_PKG_ERRORS=`$PKG_CONFIG --print-errors --cflags --libs "sevn" 2>&1`
+        fi
+        # Put the nasty error message in config.log where it belongs
+        echo "$SEVN_PKG_ERRORS" >&5
+
+        as_fn_error $? "Package requirements (sevn) were not met:
+
+$SEVN_PKG_ERRORS
+
+Consider adjusting the PKG_CONFIG_PATH environment variable if you
+installed software in a non-standard prefix.
+
+Alternatively, you may set the environment variables SEVN_CFLAGS
+and SEVN_LIBS to avoid the need to call pkg-config.
+See the pkg-config man page for more details." "$LINENO" 5
+elif test $pkg_failed = untried; then
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+        { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+printf "%s\n" "$as_me: error: in \`$ac_pwd':" >&2;}
+as_fn_error $? "The pkg-config script could not be found or is too old.  Make sure it
+is in your PATH or set the PKG_CONFIG environment variable to the full
+path to pkg-config.
+
+Alternatively, you may set the environment variables SEVN_CFLAGS
+and SEVN_LIBS to avoid the need to call pkg-config.
+See the pkg-config man page for more details.
+
+To get pkg-config, see <http://pkg-config.freedesktop.org/>.
+See \`config.log' for more details" "$LINENO" 5; }
+else
+        SEVN_CFLAGS=$pkg_cv_SEVN_CFLAGS
+        SEVN_LIBS=$pkg_cv_SEVN_LIBS
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+
+fi
+PKG_CONFIG=$_save_PKG_CONFIG
+                                  # the SEVN static library, if used, so that PeTar is linked again when SEVN is reinstalled
+                                  sevn_libdir=`$PKG_CONFIG --variable=libdir sevn`
+                                  if test -f "$sevn_libdir/libsevn_lib_static.a"
+then :
+  sevn_lib=$sevn_libdir/libsevn_lib_static.a
+fi
+                                  PKG_CONFIG_PATH=$sevn_pkg_config_path_bk
+else $as_nop
+  # older SEVN without a pkg-config file (and without dependencies): headers + static archive
+                                  as_ac_File=`printf "%s\n" "ac_cv_file_$sevn_dir/include/sevn/sevn.h" | $as_tr_sh`
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $sevn_dir/include/sevn/sevn.h" >&5
 printf %s "checking for $sevn_dir/include/sevn/sevn.h... " >&6; }
 if eval test \${$as_ac_File+y}
@@ -6231,32 +6533,36 @@ then :
 else $as_nop
   { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
 printf "%s\n" "$as_me: error: in \`$ac_pwd':" >&2;}
-as_fn_error $? "SEVN headers not found at $sevn_prefix/include/sevn (expected sevn.h). Install SEVN first: in the SEVN source directory run cmake . -DCMAKE_INSTALL_PREFIX=$petar_src_dir/bse-interface/sevn -Dstaticlib=ON -Dlinklib=static and make install. For an installation elsewhere use --with-sevn-prefix=PREFIX (see README SEVN section).
+as_fn_error $? "SEVN headers not found at $sevn_prefix/include/sevn (expected sevn.h). $sevn_install_help
 See \`config.log' for more details" "$LINENO" 5; }
 fi
 
-                    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for SEVN static library libsevn_lib_static.a" >&5
+                                  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for SEVN static library libsevn_lib_static.a" >&5
 printf %s "checking for SEVN static library libsevn_lib_static.a... " >&6; }
-                    sevn_lib=notfound
-                    if test -f "$sevn_dir/lib64/sevn/libsevn_lib_static.a"
+                                  sevn_lib=notfound
+                                  if test -f "$sevn_dir/lib64/sevn/libsevn_lib_static.a"
 then :
-  sevn_lib=$sevn_prefix/lib64/sevn/libsevn_lib_static.a
+  sevn_lib=$sevn_dir/lib64/sevn/libsevn_lib_static.a
 fi
-                    if test x"$sevn_lib" == xnotfound && test -f "$sevn_dir/lib/sevn/libsevn_lib_static.a"
+                                  if test x"$sevn_lib" == xnotfound && test -f "$sevn_dir/lib/sevn/libsevn_lib_static.a"
 then :
-  sevn_lib=$sevn_prefix/lib/sevn/libsevn_lib_static.a
+  sevn_lib=$sevn_dir/lib/sevn/libsevn_lib_static.a
 fi
-                    if test x"$sevn_lib" != xnotfound
+                                  if test x"$sevn_lib" != xnotfound
 then :
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes ($sevn_lib)" >&5
 printf "%s\n" "yes ($sevn_lib)" >&6; }
 else $as_nop
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
 printf "%s\n" "no" >&6; }
-                           { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+                                         { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
 printf "%s\n" "$as_me: error: in \`$ac_pwd':" >&2;}
 as_fn_error $? "SEVN static library not found under $sevn_prefix/lib/sevn or lib64/sevn. Install SEVN with -Dstaticlib=ON -Dlinklib=static (see README SEVN section).
 See \`config.log' for more details" "$LINENO" 5; }
+fi
+                                  SEVN_CFLAGS="-I$sevn_dir/include/sevn"
+                                  SEVN_LIBS=$sevn_lib
+fi
 fi
 fi
 else $as_nop
@@ -8373,6 +8679,7 @@ if test x"$sevn_lib" == x || test x"$sevn_lib" == xnotfound
 then :
   sevn_lib=''
 fi
+
 
 
 
